@@ -16,6 +16,10 @@
   --host-bg: #eceee9;
   --host-border: #b9c0b6;
   --net-border: #27313a;
+  --net-edge: #2b6cb0;
+  --net-data: #7c3aed;
+  --lan-bg: #eef3f8;
+  --lan-border: #8aa0b8;
   --node-bg: #dce8fb;
   --node-border: #2f5fd0;
   --node-ink: #1d3f8f;
@@ -30,6 +34,9 @@
   --line: #3b4552;
   --line-vol: #d97706;
   --flow: #e11d48;
+  --tunnel: #a21caf;
+  --persist: #4338ca;
+  --pool: #0e7490;
   --blocked: #dc2626;
   --dim: .16;
 
@@ -51,6 +58,10 @@
   --host-bg: #121c18;
   --host-border: #34443b;
   --net-border: #a9b8c9;
+  --net-edge: #7db3f0;
+  --net-data: #c4a1ff;
+  --lan-bg: #131d29;
+  --lan-border: #4d6580;
   --node-bg: #172a4d;
   --node-border: #6d97f0;
   --node-ink: #cfe0ff;
@@ -65,6 +76,9 @@
   --line: #9fb0c3;
   --line-vol: #fbbf24;
   --flow: #fb7185;
+  --tunnel: #e879f9;
+  --persist: #a5b4fc;
+  --pool: #22d3ee;
   --blocked: #f87171;
 }
 
@@ -78,7 +92,7 @@ body{
   line-height: 1.5;
 }
 
-.page{ max-width: 1800px; margin: 0 auto; padding: 24px 16px 48px; }
+.page{ max-width: 2100px; margin: 0 auto; padding: 24px 16px 48px; }
 
 .topbar{ display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
 .back{
@@ -111,18 +125,35 @@ h1 .accent{ color: var(--accent); }
 .stage{
   position: relative;
   min-width: 980px;
-  aspect-ratio: 1800 / 1160;
-  background: var(--host-bg);
-  border: 2px solid var(--host-border);
-  border-radius: 16px;
+  aspect-ratio: 2100 / 1300;
+}
+/* o PC (host) e, embaixo, a rede local com os outros dispositivos: ambos fora da app-network */
+.host-box{
+  background: var(--host-bg); border: 2px solid var(--host-border); border-radius: 16px; z-index: 0;
+}
+.lan-box{
+  background: var(--lan-bg); border: 2px dashed var(--lan-border); border-radius: 16px; z-index: 0;
+}
+.lan-title{
+  position: absolute; right: 22px; top: 12px;
+  font-weight: 700; font-size: clamp(.7rem, 1.2vw, 1.05rem); color: var(--muted);
 }
 .stage > *{
   position: absolute;
-  left: calc(var(--x) / 1800 * 100%);
-  top: calc(var(--y) / 1160 * 100%);
-  width: calc(var(--w) / 1800 * 100%);
-  height: calc(var(--h) / 1160 * 100%);
+  left: calc(var(--x) / 2100 * 100%);
+  top: calc(var(--y) / 1300 * 100%);
+  width: calc(var(--w) / 2100 * 100%);
+  height: calc(var(--h) / 1300 * 100%);
 }
+.stage > svg.netshape{ left: 0; top: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
+.net-data{ fill: color-mix(in srgb, var(--net-data) 9%, transparent); stroke: var(--net-data); stroke-width: 3; stroke-dasharray: 12 8; stroke-linejoin: round; }
+.net-edge{ fill: color-mix(in srgb, var(--net-edge) 9%, transparent); stroke: var(--net-edge); stroke-width: 3; stroke-dasharray: 12 8; }
+.net-label{ font-weight: 700; font-size: 22px; }
+.net-label.edge{ fill: var(--net-edge); }
+.net-label.data{ fill: var(--net-data); }
+.lg-net-edge, .lg-net-data{ display: inline-block; width: 22px; height: 12px; border: 2px dashed; border-radius: 4px; margin-right: 6px; vertical-align: -1px; }
+.lg-net-edge{ border-color: var(--net-edge); }
+.lg-net-data{ border-color: var(--net-data); }
 .stage > svg.wires{ left: 0; top: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none; overflow: visible; }
 
 .host-title{ font-weight: 700; font-size: clamp(.8rem, 1.3vw, 1.15rem); color: var(--muted); }
@@ -182,6 +213,8 @@ h1 .accent{ color: var(--accent); }
 .client{
   background: var(--surface); border: 2px solid var(--ink); border-radius: 12px; font-weight: 700;
 }
+.client .addr{ display: block; font-family: var(--font-mono); font-weight: 500; font-size: clamp(.5rem, .8vw, .8rem); color: var(--muted); }
+.client[data-id="phone"], .client[data-id="peer"]{ border: 2px dashed var(--lan-border); flex-direction: column; }
 .port{
   background: var(--port-bg); color: var(--port-ink); border-radius: 8px;
   font-family: var(--font-mono); font-weight: 700; font-size: clamp(.55rem, .9vw, .9rem);
@@ -228,6 +261,23 @@ h1 .accent{ color: var(--accent); }
 .wire.flow{ stroke-dasharray: 10 7; animation: march .6s linear infinite; }
 /* montagens em destaque: o tracejado anda do container para o volume/pasta que ele usa */
 .wire.vol.hot{ stroke-dasharray: 8 6; animation: march .8s linear infinite; }
+/* consumer (worker e websocket → RabbitMQ): conexão aberta uma vez e mantida; o RabbitMQ empurra as mensagens */
+.wire.persist{ stroke: var(--persist); stroke-width: 3.8; stroke-dasharray: 16 6 3 6; stroke-linecap: round; }
+.wire.persist.hot, .wire.persist.flow{ stroke: var(--persist); stroke-width: 4.6; stroke-dasharray: 16 6 3 6; animation: march .8s linear infinite; }
+.pulse.persist{ fill: var(--persist); r: 7; }
+/* conexões persistentes: pool (Elasticsearch) e túnel (WebSocket) se destacam das demais */
+.wire.pool{ stroke: var(--pool); stroke-width: 4.2; stroke-dasharray: 1.5 7; stroke-linecap: round; }
+/* túnel = tubo: parede roxa (.wire.tunnel) + miolo claro (.tube-in) com duas pistas, ida e volta (bolinhas) */
+.wire.tunnel{ stroke: var(--tunnel); stroke-width: 20; stroke-dasharray: none; stroke-linecap: butt; stroke-linejoin: round; }
+.tube-in{ fill: none; stroke: var(--surface); stroke-width: 13; stroke-linejoin: round; transition: opacity .2s; }
+.stage.focus .tube-in:not(.hot):not(.flow){ opacity: .07; }
+.stage .tube-in.only-scenario:not(.hot):not(.flow){ opacity: 0; }
+.stage.hide-port .tube-in.port, .stage.hide-net .tube-in.net{ opacity: 0 !important; }
+.pulse.tunnel-up{ fill: var(--tunnel); r: 3.6; } .pulse.tunnel-down{ fill: var(--pool); r: 3.6; }
+.stage.hide-port .pulse.tunnel-up.port, .stage.hide-port .pulse.tunnel-down.port, .stage.hide-net .pulse.tunnel-up.net, .stage.hide-net .pulse.tunnel-down.net{ opacity: 0 !important; }
+.wire.pool.hot, .wire.pool.flow{ stroke: var(--pool); stroke-width: 5; stroke-dasharray: 1.5 8; animation: march .7s linear infinite; }
+.wire.tunnel.hot, .wire.tunnel.flow{ stroke: var(--tunnel); stroke-width: 20; stroke-dasharray: none; animation: none; }
+.pulse.pool{ fill: var(--pool); } .pulse.tunnel{ fill: var(--tunnel); r: 8; }
 @keyframes march{ to{ stroke-dashoffset: -17; } }
 .pulse{ fill: var(--flow); }
 
@@ -283,6 +333,9 @@ h1 .accent{ color: var(--accent); }
 .lg-vol{ background: var(--vol-bg); border-radius: 50% !important; }
 .lg-bind{ background: var(--bind-bg); }
 .lg-net{ border-top: 2px solid var(--line); height: 0 !important; }
+.lg-pool{ border-top: 4px dotted var(--pool); height: 0 !important; }
+.lg-persist{ border-top: 4px dashed var(--persist); height: 0 !important; }
+.lg-tunnel{ height: 12px !important; border: 3px solid var(--tunnel); background: var(--surface); border-radius: 8px; }
 .lg-mount{ border-top: 2px dashed var(--line-vol); height: 0 !important; }
 
 /* botão de tema (tema.js) */
@@ -295,4 +348,56 @@ h1 .accent{ color: var(--accent); }
 @media (prefers-reduced-motion: reduce){
   .wire.flow{ animation: none; }
   .item, .wire{ transition: none; }
+}
+
+.item.container small{ color: var(--muted); }
+
+/* ── celular: layout vertical, palco fixo de 660 px (o desktop não muda) ── */
+.stage > svg.netshape.netshape-m{ display: none; }
+@media (max-width: 700px){
+  .stage{ min-width: 0; width: 660px; height: 1610px; aspect-ratio: auto; }
+  .stage > *{
+    left: calc(var(--x) * 1px); top: calc(var(--y) * 1px);
+    width: calc(var(--w) * 1px); height: calc(var(--h) * 1px);
+  }
+  .stage > [data-id="browser"]{ --x:24 !important;--y:50 !important;--w:150 !important;--h:56 !important; }
+  .stage > [data-id="tools"]{ --x:356 !important;--y:50 !important;--w:280 !important;--h:56 !important; }
+  .stage > [data-id="p8080"]{ --x:44 !important;--y:282 !important;--w:104 !important;--h:32 !important; }
+  .stage > [data-id="p5172"]{ --x:376 !important;--y:282 !important;--w:120 !important;--h:32 !important; }
+  .stage > [data-id="p3002"]{ --x:44 !important;--y:689 !important;--w:130 !important;--h:32 !important; }
+  .stage > [data-id="p6789"]{ --x:44 !important;--y:854 !important;--w:120 !important;--h:32 !important; }
+  .stage > [data-id="p15672"]{ --x:376 !important;--y:854 !important;--w:130 !important;--h:32 !important; }
+  .stage > [data-id="p5672"]{ --x:516 !important;--y:854 !important;--w:120 !important;--h:32 !important; }
+  .stage > [data-id="p6375"]{ --x:376 !important;--y:984 !important;--w:130 !important;--h:32 !important; }
+  .stage > [data-id="p9090"]{ --x:44 !important;--y:1114 !important;--w:112 !important;--h:32 !important; }
+  .stage > [data-id="nginx"]{ --x:24 !important;--y:310 !important;--w:280 !important;--h:100 !important; }
+  .stage > [data-id="vitehmr"]{ --x:356 !important;--y:310 !important;--w:280 !important;--h:100 !important; }
+  .stage > [data-id="vitecompiler"]{ --x:356 !important;--y:440 !important;--w:280 !important;--h:100 !important; }
+  .stage > [data-id="nodeweb"]{ --x:24 !important;--y:575 !important;--w:280 !important;--h:100 !important; }
+  .stage > [data-id="nodewebsocket"]{ --x:356 !important;--y:575 !important;--w:280 !important;--h:100 !important; }
+  .stage > [data-id="grafana"]{ --x:24 !important;--y:705 !important;--w:280 !important;--h:100 !important; }
+  .stage > [data-id="postgres"]{ --x:24 !important;--y:870 !important;--w:280 !important;--h:100 !important; }
+  .stage > [data-id="rabbitmq"]{ --x:356 !important;--y:870 !important;--w:280 !important;--h:100 !important; }
+  .stage > [data-id="elasticsearch"]{ --x:24 !important;--y:1000 !important;--w:280 !important;--h:100 !important; }
+  .stage > [data-id="redis"]{ --x:356 !important;--y:1000 !important;--w:280 !important;--h:100 !important; }
+  .stage > [data-id="prometheus"]{ --x:24 !important;--y:1130 !important;--w:280 !important;--h:100 !important; }
+  .stage > [data-id="nodeworker"]{ --x:356 !important;--y:1130 !important;--w:280 !important;--h:100 !important; }
+  .stage > [data-id="nodecommand"]{ --x:24 !important;--y:1260 !important;--w:280 !important;--h:100 !important; }
+  .stage > [data-id="phone"]{ --x:24 !important;--y:1470 !important;--w:190 !important;--h:72 !important; }
+  .stage > [data-id="peer"]{ --x:240 !important;--y:1470 !important;--w:230 !important;--h:72 !important; }
+  .stage > .host-box{ --x:0 !important;--y:0 !important;--w:660 !important;--h:1390 !important; }
+  .stage > .lan-box{ --x:0 !important;--y:1410 !important;--w:660 !important;--h:190 !important; }
+  .stage > .host-title{ --x:28 !important;--y:14 !important;--w:300 !important;--h:30 !important; }
+  .stage > svg.netshape{ display: none; }
+  .stage > svg.netshape.netshape-m{ display: block; }
+  .item{ font-size: 13px; }
+  .port{ font-size: 12px; }
+  .client .addr{ font-size: 11px; }
+  .lan-title{ font-size: 11px; left: 14px; right: 14px; top: auto; bottom: 10px; text-align: right; }
+  .legend span{ display: inline; }
+  .legend i{ margin-right: 6px; }
+  .host-title{ font-size: 14px; }
+  /* volumes, pastas e badges ficam só no desktop (e no texto do painel) */
+  .volume, .bind, .container .mount-badge, .wire.m-volume, .wire.m-bind, .pulse.m-volume, .pulse.m-bind{ display: none !important; }
+  [data-layer="vol"], [data-layer="bind"]{ display: none; }
 }

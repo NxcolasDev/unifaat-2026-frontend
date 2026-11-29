@@ -16,6 +16,11 @@ import taskContextRouter from './apis/taskContextRouter.js';
 import fileUpload from 'express-fileupload';
 import swaggerUi from 'swagger-ui-express';
 import LoginController from '../app/Http/Controllers/LoginController.js';
+import ReportController from '../app/Http/Controllers/ReportController.js';
+import MetricsController from '../app/Http/Controllers/MetricsController.js';
+import MetricsMiddleware from '../app/Http/Middlewares/MetricsMiddleware.js';
+import ToggleCacheController from '../app/Http/Controllers/ToggleCacheController.js';
+import AdminMiddleware from '../app/Http/Middlewares/AdminMiddleware.js';
 import AuthMiddleware from '../app/Http/Middlewares/AuthMiddleware.js';
 import AuthTokenMiddleware from '../app/Http/Middlewares/AuthTokenMiddleware.js';
 import CorsMiddleware from '../app/Http/Middlewares/CorsMiddleware.js';
@@ -27,6 +32,9 @@ import RedirectIfAuthenticatedMiddleware from '../app/Http/Middlewares/RedirectI
 import RedirectIfGuestMiddleware from '../app/Http/Middlewares/RedirectIfGuestMiddleware.js';
 import TasksViewController from '../app/Http/Controllers/Views/TasksViewController.js';
 import CounterViewController from '../app/Http/Controllers/Views/CounterViewController.js';
+import RefsViewController from '../app/Http/Controllers/Views/RefsViewController.js';
+import HooksViewController from '../app/Http/Controllers/Views/HooksViewController.js';
+import ChatViewController from '../app/Http/Controllers/Views/ChatViewController.js';
 import LogoutController from '../app/Http/Controllers/Views/LogoutController.js';
 import UsersViewController from '../app/Http/Controllers/Views/UsersViewController.js';
 
@@ -37,6 +45,17 @@ const router = Router();
  * Libera o acesso à API para o front-end de desenvolvimento (Vite)
  */
 router.use(CorsMiddleware);
+
+/**
+ * Métricas: mede a duração de toda requisição (histograma do Prometheus)
+ */
+router.use(MetricsMiddleware);
+
+/**
+ * Endpoint que o Prometheus coleta (o nginx bloqueia o acesso de fora)
+ * GET /metrics
+ */
+router.get('/metrics', MetricsController);
 
 /**
  * Middleware para parsear cookies
@@ -93,6 +112,15 @@ router.get('/hello', HelloWorldController);
 /** Contador em React: View pública, sem login e sem middleware (demonstração de estado) */
 router.get('/contador', CounterViewController);
 
+/** Laboratório de referências e efeitos em React: View pública (demonstração de useRef e useEffect) */
+router.get('/refs', RefsViewController);
+
+/** Laboratório do custom hook useAxios (React dentro da View): precisa de sessão, porque o hook chama a API com o cookie */
+router.get('/hooks', RedirectIfGuestMiddleware, HooksViewController);
+
+/** Chat em tempo real (React + WebSocket): View pública, sem login; o nome é digitado na própria tela. O túnel abre em /socket.io/ (nginx → container websocket) */
+router.get('/chat', ChatViewController);
+
 /** Login: se já tem sessão válida, o middleware redireciona antes do HTML existir */
 router.get('/login', RedirectIfAuthenticatedMiddleware, LoginViewController);
 
@@ -119,6 +147,12 @@ router.use('/docs', swaggerUi.serve, swaggerUi.setup(SwaggerDoc()));
 
 /** Login */
 router.post('/api/login', LoginController);
+
+/** Ranking do chat com cache-aside no Redis (o botão do chat dispara requisições aqui) */
+router.get('/api/relatorio', ReportController);
+
+/** Liga/desliga o cache do relatório (só o professor, com ADMIN_TOKEN) */
+router.post('/api/admin/cache', AdminMiddleware, ToggleCacheController);
 
 /** Router para usuários */
 router.use("/users", userRouter);

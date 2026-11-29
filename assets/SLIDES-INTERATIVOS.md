@@ -34,6 +34,13 @@ Se o padrão mudar, mude **aqui** e nos dois arquivos de `assets/`, nunca dentro
 ## Teclado
 - `← →` (e espaço, PageUp/PageDown) trocam de slide.
 - `↑ ↓` acionam o vai e volta do interativo do slide aberto (passos, abas, semáforo). `N` / `B` fazem o mesmo. Slide sem interativo: ↑ ↓ não fazem nada.
+- `P` para / retoma a animação do passo a passo e das abas do slide aberto.
+
+## Autoplay (sem botões)
+- **Passos e abas animam sozinhos, em loop** (passo a cada ~2,8 s; o último fica mais tempo; abas a cada ~4 s), **sem nenhum botão na tela** (os ‹ › da barra ficam escondidos; a legenda e o contador continuam). Só anda enquanto o slide está aberto; ao reabrir recomeça do passo 1.
+- Teclado: **`P`** para/retoma; **↑ ↓ / N B** vão passo a passo e **param** a animação; clicar numa aba (o próprio rótulo) também para.
+- No PDF nada se mexe: cada widget mostra o `data-print`. `prefers-reduced-motion` começa parado.
+- **Re-render e foto também animam sozinhos** (a cada ~6 s / ~7,5 s o autoplay faz o clique que o aluno faria: estado muda, parâmetro muda; modo direta x função). O clique na mão continua valendo, e `P` para/retoma. Só o semáforo segue acionado por clique.
 
 ## Widgets (markup mínimo)
 | Widget | Marcação | Notas |
@@ -47,3 +54,32 @@ Se o padrão mudar, mude **aqui** e nos dois arquivos de `assets/`, nunca dentro
 
 ## PDF
 `google-chrome --headless --disable-gpu --password-store=basic --no-pdf-header-footer --print-to-pdf=<saida>.pdf file://.../slide/index.html`. Cada widget imprime o passo de `data-print`; as setas são redesenhadas na impressão. Conferir o PDF em imagem (`pdftoppm`) antes de entregar.
+
+## Variantes de cor (Aula 09)
+- `--c-efeito` (rosa) = o que roda **depois** da tela (`useEffect`); `--c-ref` (ciano) = referência/heap. Nas duas paletas.
+- Fluxo em caixas: `<div class="cx efeito">` e `<div class="cx ref">` (além de `cli`/`srv`). Em texto de código: `<span class="efeito">`, `<span class="ref">`, `<span class="erro">` (demo errada).
+- `.chip-passo` = etiqueta que aparece por passo (ex.: "efeito: GET ..."), dentro de um `.slot` com `data-de`/`data-ate`.
+- `.var .slot.v`: valor de variável que **troca por passo** (vários `<span data-de data-ate>` empilhados no mesmo lugar, só um visível). Modelo: `aulas/09/slide/`.
+
+## Mock de tela com log que se escreve sozinho (Aula 09)
+- `.mock-tela` (`.mock-barra`, `.mock-corpo`, `.mock-estados`, `.mk-*`, `.mock-log .l`): um quadro simples de "tela do projeto" em HTML/CSS, sem screenshot. As linhas do `.mock-log` aparecem em sequência por animação CSS em loop (`animation-delay` por `nth-child`), sem botão; no PDF todas aparecem.
+- `.fluxo .cx.erro`: caixa de passo "ERRADO" (borda e número na cor `--warn`).
+- `.dois-fixos`: duas colunas (código | mock) que **não empilham** no PDF, ao contrário de `.two-col`.
+
+## Diagramas de mensageria (Aula 10)
+- `assets/slide-mensageria.css` (+ `.js` do widget `[data-escala]`): palco de nós absolutos (`.nd`), fios tracejados que marcham (`.fio`), pacotes que correm pelos fios (`.pkt`, `offset-path`), caixa-preta (`.caixa`), pool (`.pool`), etiquetas (`.lb`). Dentro de um `[data-passos]` os elementos usam `data-de`/`data-ate`/`data-ativo` como nos outros widgets. Carregar `slide-mensageria.css` depois de `slide-interativo.css` e o `.js` entre `slide-interativo.js` e `slide.js`.
+- Uma cor por papel: `prod` (azul) · `exch` (roxo, exchange/notificação) · `fila` (laranja) · `cons` (verde, worker/consumer) · `ws` (rosa, túnel) · `cli` (ciano, cliente) · `ruim` (aviso).
+- Os slides da Aula 10 são **gerados** por `.claude/scripts/slides10_build.py` (helpers `nd`, `line`, `pkt`, `stage`, `passos`): mexa nas coordenadas lá e rode o script.
+- PDF: pacotes somem, ficam fios e nós do passo `data-print`.
+
+## Modelo-padrão (Aula 10): como começar uma aula nova
+- `python3 .claude/scripts/slides_modelo.py NN "Título" Disciplina` gera o esqueleto (capa com a matéria, 1 diagrama de exemplo, TF). A biblioteca é `.claude/scripts/slides_lib.py`; a aula de referência é `slides10_build.py`.
+- Controle do passo a passo (⏸/▶, botão por passo, ‹ ›) já vem em `passos()`. Legenda: no máximo 2 linhas.
+- Visão geral do padrão: `PADRAO-FORMATOS.md` (seção "Modelo-padrão").
+
+## slide-cel: celular (responsivo)
+- **Em pé ou tela estreita (< 720 px)** vale o layout vertical fluido do `slide.css` (cada slide uma coluna, rolagem da página); o palco 16:9 (`slide-16x9.css`) só vale em **paisagem com ≥ 720 px**. Mesma regra do ES.
+- **Gestos:** arrastar para o lado troca de slide (dica que some sozinha); áreas que rolam na horizontal (código, tabelas, diagramas) **não roubam** o gesto.
+- **Diagramas (`.msg-stage`, largura fixa em px):** no celular ficam em `.msg-scroll` (rola para o lado) com zoom mínimo 0,62 e a dica "arraste o diagrama · ou gire o celular"; em paisagem o palco inteiro é escalado.
+- **Widgets** (`.cena`, `.rr`, `.abas`, `.fluxo-dois`, `.escala`...) viram coluna única; botões maiores (40 px); legenda do passo sem altura fixa; tabelas e `pre` rolam por dentro; nada pode estourar a largura da tela.
+- Teste rápido: `google-chrome --headless --window-size=390,900 --screenshot=...` (em pé) e `844,390` (deitado).
