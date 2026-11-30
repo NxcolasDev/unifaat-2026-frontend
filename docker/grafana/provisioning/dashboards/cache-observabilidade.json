@@ -262,7 +262,7 @@
     },
     {
       "id": 7,
-      "title": "Nginx ? conex?es ativas",
+      "title": "Nginx ? conex?es ativas e requisi??es por segundo",
       "type": "timeseries",
       "datasource": {
         "type": "prometheus",
@@ -270,7 +270,7 @@
       },
       "gridPos": {
         "h": 7,
-        "w": 12,
+        "w": 24,
         "x": 0,
         "y": 28
       },
@@ -278,7 +278,24 @@
         "defaults": {
           "unit": "short"
         },
-        "overrides": []
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Requisi??es por segundo"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "reqps"
+              },
+              {
+                "id": "custom.axisPlacement",
+                "value": "right"
+              }
+            ]
+          }
+        ]
       },
       "targets": [
         {
@@ -287,38 +304,17 @@
             "uid": "prometheus"
           },
           "expr": "nginx_connections_active",
-          "refId": "A"
-        }
-      ]
-    },
-    {
-      "id": 8,
-      "title": "Nginx ? requisi??es por segundo",
-      "type": "timeseries",
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "gridPos": {
-        "h": 7,
-        "w": 12,
-        "x": 12,
-        "y": 28
-      },
-      "fieldConfig": {
-        "defaults": {
-          "unit": "reqps"
+          "refId": "A",
+          "legendFormat": "Conex?es ativas"
         },
-        "overrides": []
-      },
-      "targets": [
         {
           "datasource": {
             "type": "prometheus",
             "uid": "prometheus"
           },
           "expr": "rate(nginx_http_requests_total[1m])",
-          "refId": "A"
+          "refId": "B",
+          "legendFormat": "Requisi??es por segundo"
         }
       ]
     }
