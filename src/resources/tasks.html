@@ -25,11 +25,53 @@
 
     <section id="add-task-section" class="card shadow-sm p-4 d-flex flex-column gap-2 text-center">
       <h5>Nova Tarefa</h5>
+      <button class="btn btn-outline-primary" type="button" data-bs-toggle="modal" data-bs-target="#assign-task-modal">Nova tarefa para outro usuário</button>
+      <div id="assign-task-success" class="text-success" role="status"></div>
       <input type="text" id="task-input" class="form-control" placeholder="Digite a tarefa..." />
       <button id="add-task-btn" class="btn btn-primary" type="button">Adicionar</button>
     </section>
 
   </main>
+
+  <div class="modal fade" id="assign-task-modal" tabindex="-1" aria-labelledby="assign-task-title" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 class="modal-title fs-5" id="assign-task-title">Nova tarefa para outro usuário</h2>
+          <button class="btn-close" type="button" data-bs-dismiss="modal" aria-label="Fechar"></button>
+        </div>
+        <div class="modal-body d-grid gap-3">
+          <div>
+            <label class="form-label" for="assign-task-name">Nome da tarefa</label>
+            <input class="form-control" id="assign-task-name">
+          </div>
+          <form id="assign-search-form" class="d-grid gap-2">
+            <label class="form-label" for="assign-search-field">Campo de busca</label>
+            <select id="assign-search-field" class="form-select">
+              <option value="name">Nome</option>
+              <option value="email">E-mail</option>
+              <option value="job_title">Cargo</option>
+              <option value="city">Cidade</option>
+              <option value="state">UF</option>
+              <option value="bio">Bio</option>
+            </select>
+            <label class="form-label" for="assign-search-value">Buscar usuário</label>
+            <div class="input-group">
+              <input id="assign-search-value" class="form-control">
+              <button class="btn btn-outline-primary" type="submit">Buscar</button>
+            </div>
+          </form>
+          <div id="assign-search-results" aria-live="polite"></div>
+          <div id="assign-selected-user" aria-live="polite"></div>
+          <div id="assign-task-error" class="text-danger" role="alert"></div>
+        </div>
+        <div class="modal-footer">
+          <button class="btn btn-secondary" id="assign-task-cancel" type="button" data-bs-dismiss="modal">Cancelar</button>
+          <button class="btn btn-primary" id="assign-task-submit" type="button" disabled>Criar tarefa</button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <footer class="bg-primary text-white text-center py-3 mt-auto">
     <div class="small">Frontend 2026.2</div>
