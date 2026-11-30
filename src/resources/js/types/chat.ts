@@ -13,5 +13,6 @@ export type OnlineUser = { id: string; name: string; ip: string }
 
 export type ChatFeedItem =
     | { kind: 'message'; entry: ChatMessage }
-    | { kind: 'join' | 'leave'; entry: ChatNotice }
+    | { kind: 'join'; entry: ChatNotice }
+    | { kind: 'leave'; entry: ChatNotice }
     | { kind: 'image'; entry: ChatImage }

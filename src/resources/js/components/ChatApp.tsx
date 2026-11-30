@@ -10,7 +10,6 @@ const EMOJIS = ["😀", "👍", "❤️", "🎉", "👋"]
 const MAX_IMAGE_BYTES = 500 * 1024
 const IMAGE_TYPE = /^image\/(?:png|jpe?g|gif|webp|avif)$/
 const time = new Intl.DateTimeFormat("pt-BR", { hour: "2-digit", minute: "2-digit" })
-const nameList = new Intl.ListFormat("pt-BR")
 
 export function ChatApp() {
     const [nameDraft, setNameDraft] = useState("")
@@ -216,6 +215,7 @@ export function ChatApp() {
     }
 
     const namesTyping = Object.values(typing).filter(member => member.room === room).map(member => member.name)
+    const typingText = namesTyping.length < 2 ? namesTyping.join() : namesTyping.slice(0, -1).join(", ") + " e " + namesTyping.slice(-1)[0]
 
     return (
         <>
@@ -272,7 +272,7 @@ export function ChatApp() {
                 </div>
 
                 <div className="card-footer">
-                    {namesTyping.length > 0 && <p role="status" className="small mb-2">{nameList.format(namesTyping)} {namesTyping.length === 1 ? "está digitando…" : "estão digitando…"}</p>}
+                    {namesTyping.length > 0 && <p role="status" className="small mb-2">{typingText} {namesTyping.length === 1 ? "está digitando…" : "estão digitando…"}</p>}
                     <div className="d-flex flex-wrap gap-2 mb-2">
                         {EMOJIS.map(emoji => (
                             <button key={emoji} className="btn btn-outline-secondary" type="button"
