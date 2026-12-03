@@ -126,6 +126,31 @@ services:
         aliases:
           - nodeworkersavemessage_host
 
+  #NODE WORKER (fila assistant): mesma imagem, outra fila; responde o @ia do chat (Claude no Bedrock + Tools do MCP)
+  nodeworkerassistant-container:
+    build:
+      context: .
+      dockerfile: docker/node-worker/Dockerfile
+    command: ["--queue", "assistant"]
+    env_file:
+      - .env
+      - .env.docker
+    volumes:
+      - ./src:/app
+      - nodemodules-volume:/app/node_modules
+    depends_on:
+      - rabbitmq-container
+      - nodemcp-container
+    environment:
+      RABBITMQ_HOST: rabbitmq_host
+      RABBITMQ_PORT: 5672
+      MCP_URL: http://nodemcp_host:3003/mcp   # este worker é o cliente MCP do @ia
+    restart: unless-stopped
+    networks:
+      data-network:
+        aliases:
+          - nodeworkerassistant_host
+
   #NODE WEBSOCKET
   nodewebsocket-container:
     build:
@@ -152,6 +177,32 @@ services:
       data-network:   # e daqui alcança os dados: a ponte entre as duas redes
         aliases:
           - nodewebsocket_host
+
+  #NODE MCP
+  nodemcp-container:
+    build:
+      context: .
+      dockerfile: docker/node-mcp/Dockerfile
+    # Argumentos do entrypoint: como a IA conecta (http) e a porta dentro do container
+    command: ["--transport", "http", "--port", "3003"]
+    env_file:
+      - .env
+      - .env.docker
+    volumes:
+      - ./src:/app
+      - nodemodules-volume:/app/node_modules
+    depends_on:
+      - postgres-container
+    environment:
+      POSTGRES_HOST: postgres_host
+      POSTGRES_PORT: 5432
+    ports:
+      - "${MCP_PORT:-3003}:3003"   # o harness (Claude, Cursor...) conecta em http://localhost:3003/mcp
+    restart: unless-stopped
+    networks:
+      data-network:   # só precisa do banco; a porta publicada é o que a IA enxerga
+        aliases:
+          - nodemcp_host
 
   #NODE VITE HMR
   nodevitehmr-container:
